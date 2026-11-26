@@ -1,9 +1,5 @@
 import { state } from "./state.js";
-import {
-  buildEgoError,
-  invokeEgo,
-  isEgoUserControlError,
-} from "./ego-errors.js";
+import { buildEgoError, invokeEgo } from "./ego-errors.js";
 
 const RESPONSE_TIMEOUT_MS = 15000;
 const SESSION_TTL_MS = 2000;
@@ -43,9 +39,6 @@ const sessionTargets = new Map();
 const childTargets = new Map<string, Set<string>>();
 const parentTargets = new Map<string, string>();
 let defaultTargetId = null;
-let userControlProbeState: "idle" | "probing" | "stopped" = "idle";
-let userControlStopError: (Error & { error_code?: string }) | null = null;
-let userControlProbeGeneration = 0;
 type EgoCdpCallbackRuntime = {
   onCDPMessage?: (payload: string) => void;
   onSendCDPMessageError?: (message: unknown, errorCode?: string) => void;
@@ -820,7 +813,6 @@ export function invalidateSession(targetId = undefined) {
   childTargets.clear();
   parentTargets.clear();
   defaultTargetId = null;
-  resetUserControlProbe();
 }
 
 export function setPreferredTarget(targetId) {
@@ -1284,93 +1276,16 @@ function recordNetworkEvent(targetId: string, target, data): void {
 
 // Local send failures for ego.sendCDPMessage() arrive here instead of as a CDP
 // response. The callback carries no request id, so task-level failures reject
-// every pending request. User-control failures first probe the native task state:
-// the CDP callback does not carry the permission reason, while ordinary native
-// calls may do so on newer Ego Lite builds.
+// every pending request.
 function handleSendError(message, error_code) {
   if (pending.size === 0) return;
-
-  if (error_code !== "EGO_TASK_SPACE_USER_IN_CONTROL") {
-    rejectAllPending(buildEgoError({ error: message, error_code }));
-    return;
-  }
-  if (userControlProbeState === "stopped" && userControlStopError) {
-    rejectAllPending(userControlStopError);
-    return;
-  }
-  if (userControlProbeState === "probing") return;
-
-  userControlProbeState = "probing";
-  const generation = ++userControlProbeGeneration;
-  void probeUserControlReason(message, error_code, generation);
-}
-
-async function probeUserControlReason(
-  message: string,
-  error_code: string,
-  generation: number,
-): Promise<void> {
-  const fallback = { error: message, error_code };
-  const runtime = browserEgo();
-  if (typeof runtime.setAgentTaskState !== "function") {
-    stopForUserControl(fallback, generation);
-    return;
-  }
-
-  try {
-    const result = await runtime.setAgentTaskState("Waiting for the user");
-    if (generation !== userControlProbeGeneration) return;
-    if (isEgoUserControlError(result)) {
-      stopForUserControl(result, generation);
-      return;
-    }
-    if (result && typeof result === "object" && "error" in result) {
-      stopForUserControl(fallback, generation);
-      return;
-    }
-
-    // Control came back between the failed send and the probe. The original
-    // command still failed, but it must not create a new global hard stop.
-    userControlProbeState = "idle";
-    userControlStopError = null;
-    rejectAllPending(nativeSendError(message, error_code));
-  } catch (error) {
-    if (generation !== userControlProbeGeneration) return;
-    stopForUserControl(
-      isEgoUserControlError(error) ? error : fallback,
-      generation,
-    );
-  }
-}
-
-function stopForUserControl(errorLike: unknown, generation: number): void {
-  if (generation !== userControlProbeGeneration) return;
-  userControlStopError = buildEgoError(errorLike);
-  userControlProbeState = "stopped";
-  rejectAllPending(userControlStopError);
+  rejectAllPending(buildEgoError({ error: message, error_code }));
 }
 
 function rejectAllPending(error: Error): void {
   const entries = [...pending.values()];
   pending.clear();
   for (const entry of entries) entry.reject(error);
-}
-
-function nativeSendError(
-  message: string,
-  error_code: string,
-): Error & { error_code?: string } {
-  const error: Error & { error_code?: string } = new Error(
-    message || error_code || "CDP send failed",
-  );
-  if (error_code) error.error_code = error_code;
-  return error;
-}
-
-function resetUserControlProbe(): void {
-  userControlProbeGeneration += 1;
-  userControlProbeState = "idle";
-  userControlStopError = null;
 }
 
 function handleMessage(message) {
@@ -1393,11 +1308,6 @@ function handleMessage(message) {
       if (entry.sessionId) error.sessionId = entry.sessionId;
       entry.reject(error);
       return;
-    }
-    if (userControlProbeState === "stopped") {
-      // A successful command proves control has returned. Re-arm detection so a
-      // later, separate takeover can run its own reason probe.
-      resetUserControlProbe();
     }
     entry.resolve(data);
     return;
