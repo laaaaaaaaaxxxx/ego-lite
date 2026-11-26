@@ -50,12 +50,10 @@ test("invokeEgo recognizes a permission reason from a resolved native error", as
       ),
     (error) => {
       assert.equal(error.error_code, "EGO_TASK_SPACE_USER_IN_CONTROL");
-      assert.match(
+      assert.equal(
         error.message,
-        /^task\.listTabs: A browser permission prompt/,
+        "task.listTabs: A browser permission prompt for location access has appeared.",
       );
-      assert.match(error.message, /location access/);
-      assert.match(error.message, /takeOverTaskSpace\(spaceId\)/);
       return true;
     },
   );
@@ -81,7 +79,7 @@ test("user-control reason lookup ignores inherited object properties", () => {
     error: "constructor",
     error_code: "EGO_TASK_SPACE_USER_IN_CONTROL",
   });
-  assert.match(message, /The user has taken control/);
+  assert.match(message, /Browser commands are paused in this task space/);
   assert.doesNotMatch(message, /constructor/);
 });
 
@@ -90,7 +88,7 @@ test("unknown user-control reasons fall back without exposing the raw key", () =
     error: "future_permission_reason",
     error_code: "EGO_TASK_SPACE_USER_IN_CONTROL",
   });
-  assert.match(message, /The user has taken control/);
+  assert.match(message, /Browser commands are paused in this task space/);
   assert.doesNotMatch(message, /future_permission_reason/);
 });
 
@@ -99,7 +97,7 @@ test("the retired site-dialog handoff reason uses generic user-control guidance"
     error: "fallback_site_dialog_required_notice",
     error_code: "EGO_TASK_SPACE_USER_IN_CONTROL",
   });
-  assert.match(message, /The user has taken control/);
+  assert.match(message, /Browser commands are paused in this task space/);
   assert.doesNotMatch(message, /dialog that requires review/);
   assert.doesNotMatch(message, /fallback_site_dialog_required_notice/);
 });
@@ -161,7 +159,7 @@ test("resolveEgoError overrides the native error message with the owned wording 
   });
   assert.equal(code, "EGO_TASK_SPACE_INACTIVE");
   // Owned id-less guidance replaces the native "Task space 7 ..." text.
-  assert.match(message, /claimTaskSpace\(spaceId\)/);
+  assert.match(message, /The task in this task space has ended/);
   assert.doesNotMatch(message, /\b7\b/);
 });
 
@@ -205,8 +203,7 @@ test("resolveEgoError falls back to the raw code for a bare non-owned code", () 
 test("resolveEgoError uses the id-less guidance block for a bare user-control code", () => {
   const { code, message } = resolveEgoError("EGO_TASK_SPACE_USER_IN_CONTROL");
   assert.equal(code, "EGO_TASK_SPACE_USER_IN_CONTROL");
-  assert.match(message, /taken control of this task space/);
-  assert.match(message, /takeOverTaskSpace\(spaceId\)/);
+  assert.equal(message, "Browser commands are paused in this task space.");
   assert.doesNotMatch(message, /<id>/);
 });
 

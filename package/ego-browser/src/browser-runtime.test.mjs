@@ -1146,7 +1146,7 @@ test("browserCdp surfaces the owned message and error_code when ensureSession is
       (err) => {
         assert.equal(err.error_code, "EGO_TASK_SPACE_INACTIVE");
         // Owned guidance block, not the native "Task space 10 ..." text.
-        assert.match(err.message, /claimTaskSpace\(spaceId\)/);
+        assert.match(err.message, /The task in this task space has ended/);
         assert.doesNotMatch(err.message, /\b10\b/);
         return true;
       },
@@ -1179,7 +1179,7 @@ test("browserCdp rejects the in-flight request via onSendCDPMessageError", async
       (err) => {
         assert.equal(err.error_code, "EGO_TASK_SPACE_INACTIVE");
         // Owned guidance block, not the native reconstructed text.
-        assert.match(err.message, /claimTaskSpace\(spaceId\)/);
+        assert.match(err.message, /The task in this task space has ended/);
         assert.doesNotMatch(err.message, /native reconstructed text/);
         return true;
       },
@@ -1213,7 +1213,7 @@ test("a non-user-control CDP failure does not run the permission probe", async (
       () => browserCdp("Browser.getVersion", {}, undefined, 1000),
       (error) => {
         assert.equal(error.error_code, "EGO_TASK_SPACE_INACTIVE");
-        assert.match(error.message, /no longer assigned to the agent/);
+        assert.match(error.message, /The task in this task space has ended/);
         return true;
       },
     );
@@ -1333,7 +1333,10 @@ test("a failed permission probe falls back to generic user-control guidance", as
     await assert.rejects(
       () => browserCdp("Browser.getVersion", {}, undefined, 1000),
       (error) => {
-        assert.match(error.message, /The user has taken control/);
+        assert.match(
+          error.message,
+          /Browser commands are paused in this task space/,
+        );
         assert.doesNotMatch(error.message, /probe transport failed/);
         return true;
       },

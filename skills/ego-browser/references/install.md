@@ -28,7 +28,7 @@ After the script opens the ego lite app, the user completes the first-run onboar
 - Choose to import data from Chrome or another browser as needed.
 - Onboarding registers the `ego-browser` command on the PATH (usually under `~/.local/bin`).
 
-Onboarding is a step the user completes in the GUI. After the script opens ego lite, wait for the user to confirm they've finished onboarding before continuing.
+Onboarding is a step the user completes in the GUI.
 
 ## After installing: confirm `ego-browser` is available
 
@@ -61,7 +61,7 @@ Once the environment is ready, return to the user's original task and continue w
 
 ## Troubleshooting
 
-- **Not macOS**: the script supports macOS only (`uname -s` is `Darwin`). On other platforms, have the user download and install from the ego lite website at https://lite.ego.app/.
-- **Download failed**: the script retries 3 times automatically; if it still fails, it's usually a network issue — have the user check their network and retry.
-- **Gatekeeper still blocks it**: the script already tries to strip quarantine; if the first launch is still blocked, have the user allow ego lite manually under System Settings → Privacy & Security.
-- **Command still unavailable after onboarding**: confirm `~/.local/bin` is on the PATH (see above); or have the user reopen ego lite, finish onboarding, and retry.
+- **Not macOS**: the script supports macOS only (`uname -s` is `Darwin`). On other platforms, download and install from the ego lite website at https://lite.ego.app/.
+- **Download failed**: the script retries 3 times automatically; if it still fails, it's usually a network issue.
+- **Gatekeeper still blocks it**: the script already tries to strip quarantine.
+- **Command still unavailable after onboarding**: confirm `~/.local/bin` is on the PATH (see above).

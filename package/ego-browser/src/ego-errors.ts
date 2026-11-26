@@ -46,22 +46,10 @@ export type EgoErrorCode = (typeof EGO_ERROR_CODES)[number];
  * specific than any static line.
  */
 const EGO_ERROR_MESSAGES: Partial<Record<EgoErrorCode, string>> = {
-  EGO_TASK_SPACE_INACTIVE: [
-    "The user has taken control of this task space and ended the task, so it is no longer assigned to the agent and browser commands are paused.",
-    "This is a hard stop, not an obstacle to route around — do not retry and do not take ownership back on your own.",
-    "Wait until the user explicitly asks you to continue, then claim the space and resume:",
-    "  const task = await claimTaskSpace(spaceId)",
-    "",
-    `Offer the user choices like "Continue" or "Finish task" if your harness supports it; otherwise tell them: "You now control this task space. Reply 'continue' when ready and I will resume."`,
-  ].join("\n"),
-  EGO_TASK_SPACE_USER_IN_CONTROL: [
-    "The user has taken control of this task space, so browser commands are paused.",
-    "This is a hard stop, not an obstacle to route around — do not retry and do not take control back on your own.",
-    "Wait until the user explicitly asks you to continue, then take control back and resume:",
-    "  const task = await takeOverTaskSpace(spaceId)",
-    "",
-    `Offer the user choices like "Continue" or "Finish task" if your harness supports it; otherwise tell them: "You now control this task space. Reply 'continue' when ready and I will resume."`,
-  ].join("\n"),
+  EGO_TASK_SPACE_INACTIVE:
+    "The task in this task space has ended, so browser commands are paused.",
+  EGO_TASK_SPACE_USER_IN_CONTROL:
+    "Browser commands are paused in this task space.",
 };
 
 const USER_CONTROL_GUIDANCE =
@@ -95,11 +83,7 @@ function permissionPrompt(access: string): string {
 }
 
 function userPromptGuidance(firstLine: string): string {
-  return [
-    firstLine,
-    "The user now controls this task space. Wait for the user to handle the prompt.",
-    "Resume only after the user confirms, using takeOverTaskSpace(spaceId).",
-  ].join("\n");
+  return firstLine;
 }
 
 /** Type guard for codes this build knows about. */

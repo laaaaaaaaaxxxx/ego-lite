@@ -82,14 +82,12 @@ export const PUBLIC_API_SCHEMA: readonly PublicApiEntry[] = [
   {
     name: "claimTaskSpace",
     signature: "await claimTaskSpace(spaceId)",
-    summary:
-      "Claim a user-owned or inactive space after user approval and return TaskSpace.",
+    summary: "Claim a user-owned or inactive space and return TaskSpace.",
   },
   {
     name: "takeOverTaskSpace",
     signature: "await takeOverTaskSpace(spaceId)",
-    summary:
-      "Resume an Agent-owned space after user approval and return TaskSpace.",
+    summary: "Resume an Agent-owned space and return TaskSpace.",
   },
   {
     name: "TaskSpace.spaceId",
