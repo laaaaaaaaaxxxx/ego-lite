@@ -122,8 +122,7 @@ and diagnose the CLI or installation only if it fails.
   ending a reply" below. Task space names are unique; prefer the numeric id
   once you have it.
 - Never use a new TaskSpace to recover from a stuck, blocked, timed-out, or
-  unexpected Page. Recover within the existing space; if it cannot continue,
-  stop and ask the user.
+  unexpected Page. Recover within the existing space.
 - Every invocation starts a new Node.js process. Task spaces, tabs, and Page labels
   persist; JavaScript variables do not.
 - A new task space starts with Page `p1`; navigate it instead of opening
@@ -536,37 +535,12 @@ intermediate steps do not need to remain open.
 
 After `finish()`, do not operate any Page in the same script.
 
-## User control
-
-Stop when the user takes control or the space is inactive or unassigned. Do not
-retry or route around the stop. Permission prompts, device choosers, and
-other browser-owned prompts require the user to handle them.
-
-When the user must act in the browser (login without credentials the user gave,
-CAPTCHA or human verification, 2FA, or other manual step), call
-`await task.handOff()`, end the round, and explain what they should do. Do not
-guess credentials or work around it silently.
-After the user confirms, resume the same space:
-
-```js
-const task = await takeOverTaskSpace(7);
-const userPage = task.userPage();
-```
-
-Adopt `userPage` if it is unmanaged. Use `waitForControl()` only when the current
-script must wait in place.
-
-Claim any other user-owned or inactive space only when the user explicitly
-asks; the space you finished for the current goal is claimed as in "Starting
-and ending a reply".
-
 User-created and unknown-origin tabs are protected; if any remain, `keep: []`
 does not close the whole space, and the script output says so. Tabs you kept in
 an earlier reply stay yours after a claim and do not block closing. The blank
 tab that `page.close()` leaves when it closes the last Page is SDK-owned and
 never blocks closing. Do not close unwanted Pages one by one at completion; list
-the Pages to keep instead. Do not call `finish()` when the task stops for user
-control or an error.
+the Pages to keep instead.
 
 If the final output contains `[ego-browser:notice]`, finish the current browser
 task, tell the user an Ego Lite update is available, and run

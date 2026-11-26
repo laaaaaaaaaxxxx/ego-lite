@@ -22,7 +22,7 @@ The install steps, the commands that confirm the installation, and the troublesh
 
 - macOS: [install-macos.md](install-macos.md)
 - Windows: [install-windows.md](install-windows.md)
-- Other platforms: there is no installer. Have the user check https://lite.ego.app/ for a build; if none exists, ego-browser is not available on this machine.
+- Other platforms: there is no installer. https://lite.ego.app/ lists the available builds; if none exists, ego-browser is not available on this machine.
 
 ## Onboarding
 
@@ -31,7 +31,7 @@ Onboarding is a step the user completes in the GUI, on every platform:
 - Choose to import data from Chrome or another browser as needed.
 - Onboarding registers the `ego-browser` command on the PATH.
 
-After the app opens, wait for the user to confirm they've finished onboarding before continuing. The per-platform file explains how to confirm the command is available afterwards.
+The per-platform file explains how to confirm the command is available afterwards.
 
 ## After that, return to the original task
 

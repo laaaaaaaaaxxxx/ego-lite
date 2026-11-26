@@ -25,7 +25,7 @@ Do not read a rejection from one entry point as permission to use another. If `t
 
 ## Recipes
 
-A session the user wants anonymous — clear that one site, not the profile. A sign-in wall alone is no reason to clear: call `task.handOff()` and let the user sign in.
+A session the user wants anonymous — clear that one site, not the profile. A sign-in wall alone is no reason to clear.
 
 ```js
 await page.cdp("Storage.clearDataForOrigin", {
@@ -59,6 +59,6 @@ for (const c of cookies.filter((c) => c.domain.includes("example.com"))) {
 
 ## Profile-wide clears need user approval
 
-Treat the three profile-wide commands the way you treat `claimTaskSpace()` and `takeOverTaskSpace()`: only after user approval. Before asking, confirm a scoped command cannot do the job — clearing one site's data is almost always what a single-site problem calls for.
+Before asking, confirm a scoped command cannot do the job — clearing one site's data is almost always what a single-site problem calls for.
 
 When you do need one, tell the user what it costs before running it: how many cookies and domains the profile holds (`Network.getAllCookies`), and which other task spaces share the profile (`listTaskSpaces()` entries carry `profileId` when the runtime reports it). Signing the user out of every site on that profile is not something the agent can put back, and the user may not connect the loss to this task.

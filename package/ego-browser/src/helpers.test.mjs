@@ -854,7 +854,7 @@ test("useOrCreateTaskSpace selects a user-owned space targeted by id without cla
     async () => {
       await assert.rejects(
         () => useOrCreateTaskSpace(7),
-        /useOrCreateTaskSpace: Control of this task space is with the user/,
+        /useOrCreateTaskSpace: Browser commands are paused in this task space/,
       );
     },
   );

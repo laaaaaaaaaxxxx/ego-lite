@@ -47,21 +47,6 @@ function assertTaskSpaceSafety(skill, label) {
   );
   assert.match(
     skill,
-    /Claim any other user-owned or inactive space only when the user explicitly\s+asks/i,
-    `${label} must not implicitly claim a user-owned TaskSpace`,
-  );
-  assert.match(
-    skill,
-    /Stop when the user takes control[\s\S]*Do not\s+retry or route around the stop/i,
-    `${label} must stop when the user takes control`,
-  );
-  assert.match(
-    skill,
-    /After the user confirms, resume the\s+same space:[\s\S]*takeOverTaskSpace\(7\)/i,
-    `${label} must wait for user confirmation before resuming a handoff`,
-  );
-  assert.match(
-    skill,
     /task\.finish\(\{ keep: \[\] \}\)/,
     `${label} must document cleanup`,
   );

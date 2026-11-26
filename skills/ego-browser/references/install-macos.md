@@ -54,6 +54,6 @@ Then return to the user's original task, as `install.md` describes.
 
 ## Troubleshooting
 
-- **Download failed**: the script retries 3 times automatically; if it still fails, it's usually a network issue — have the user check their network and retry.
-- **Gatekeeper still blocks it**: the script already tries to strip quarantine; if the first launch is still blocked, have the user allow ego lite manually under System Settings → Privacy & Security.
-- **Command still unavailable after onboarding**: confirm `~/.local/bin` is on the PATH (see above). Otherwise have the user reopen ego lite, finish onboarding, and retry.
+- **Download failed**: the script retries 3 times automatically; if it still fails, it's usually a network issue.
+- **Gatekeeper still blocks it**: the script already tries to strip quarantine.
+- **Command still unavailable after onboarding**: confirm `~/.local/bin` is on the PATH (see above).
