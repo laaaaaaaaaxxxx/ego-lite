@@ -38,8 +38,6 @@ export const EGO_ERROR_CODES = [
 
 export type EgoErrorCode = (typeof EGO_ERROR_CODES)[number];
 
-const TAKE_CONTROL_BACK = "takeOverTaskSpace(spaceId) takes control back.";
-
 /**
  * Codes whose wording ego-browser owns. A listed code returns this static, id-less
  * message instead of the native error message — reserved for the two business signals
@@ -50,10 +48,8 @@ const TAKE_CONTROL_BACK = "takeOverTaskSpace(spaceId) takes control back.";
 const EGO_ERROR_MESSAGES: Partial<Record<EgoErrorCode, string>> = {
   EGO_TASK_SPACE_INACTIVE:
     "The task in this task space has ended, so browser commands are paused.",
-  EGO_TASK_SPACE_USER_IN_CONTROL: [
+  EGO_TASK_SPACE_USER_IN_CONTROL:
     "Browser commands are paused in this task space.",
-    TAKE_CONTROL_BACK,
-  ].join("\n"),
 };
 
 const USER_CONTROL_GUIDANCE =
@@ -87,7 +83,7 @@ function permissionPrompt(access: string): string {
 }
 
 function userPromptGuidance(firstLine: string): string {
-  return [firstLine, TAKE_CONTROL_BACK].join("\n");
+  return firstLine;
 }
 
 /** Type guard for codes this build knows about. */

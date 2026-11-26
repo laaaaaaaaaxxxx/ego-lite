@@ -52,7 +52,7 @@ test("invokeEgo recognizes a permission reason from a resolved native error", as
       assert.equal(error.error_code, "EGO_TASK_SPACE_USER_IN_CONTROL");
       assert.equal(
         error.message,
-        "task.listTabs: A browser permission prompt for location access has appeared.\ntakeOverTaskSpace(spaceId) takes control back.",
+        "task.listTabs: A browser permission prompt for location access has appeared.",
       );
       return true;
     },
@@ -203,10 +203,7 @@ test("resolveEgoError falls back to the raw code for a bare non-owned code", () 
 test("resolveEgoError uses the id-less guidance block for a bare user-control code", () => {
   const { code, message } = resolveEgoError("EGO_TASK_SPACE_USER_IN_CONTROL");
   assert.equal(code, "EGO_TASK_SPACE_USER_IN_CONTROL");
-  assert.equal(
-    message,
-    "Browser commands are paused in this task space.\ntakeOverTaskSpace(spaceId) takes control back.",
-  );
+  assert.equal(message, "Browser commands are paused in this task space.");
   assert.doesNotMatch(message, /<id>/);
 });
 
