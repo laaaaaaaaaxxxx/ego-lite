@@ -4,26 +4,6 @@ import { spawnSync } from "node:child_process";
 
 import { runMain } from "../dist/src/run.js";
 
-// A minimal native ego whose only method reports a hard stop, the same shape the real
-// bindings return when the user holds (or has not handed over) the task space. The
-// `listTaskSpaces` helper lifts it through invokeEgo -> buildEgoError, which is
-// where the sink is told a hard stop occurred.
-function hardStopEgo(
-  error_code,
-  error = "native wording that should never reach the agent",
-) {
-  return {
-    calls: 0,
-    async listTaskSpaces() {
-      this.calls += 1;
-      return {
-        error,
-        error_code,
-      };
-    },
-  };
-}
-
 // A native ego whose `snapshot` REJECTS with a hard-stop code — the shape the real
 // bindings use under user control (helpers.ts probeAgentControl relies on it). driver/
 // observe.ts calls browserEgo().snapshot() directly, so the rejection only reaches the
@@ -129,49 +109,6 @@ test("round console methods share the buffered output channel", async () => {
   );
 });
 
-test("a hard stop discards console output together with cliLog output", async () => {
-  const ego = hardStopEgo("EGO_TASK_SPACE_USER_IN_CONTROL");
-  const result = await runScript(
-    `
-      console.log("before");
-      try { await listTaskSpaces(); } catch {}
-      console.warn("after");
-    `,
-    ego,
-  );
-
-  assert.match(result.stdout, /Control of this task space is with the user/);
-  assert.doesNotMatch(result.stdout, /before|after/);
-});
-
-test("a swallowed user-control hard stop discards all output and prints the guidance once", async () => {
-  const ego = hardStopEgo("EGO_TASK_SPACE_USER_IN_CONTROL");
-  const result = await runScript(
-    `
-      for (const site of ["a", "b", "c"]) {
-        cliLog("visiting " + site);
-        try {
-          await listTaskSpaces();
-          cliLog("ok " + site);
-        } catch (e) {
-          cliLog("failed " + site + ": " + e.message);
-        }
-      }
-      cliLog("summary: done");
-    `,
-    ego,
-  );
-
-  assert.equal(result.exitCode, 0);
-  // Only the owned guidance survives — none of the script's own logging.
-  assert.match(result.stdout, /Control of this task space is with the user/);
-  assert.match(result.stdout, /takeOverTaskSpace\(spaceId\)/);
-  assert.doesNotMatch(result.stdout, /visiting|failed|ok |summary/);
-  // Printed exactly once, even though every loop iteration re-reported the hard stop.
-  assert.equal(result.stdout.match(/takeOverTaskSpace\(spaceId\)/g).length, 1);
-  assert.ok(ego.calls >= 3, "every iteration should have hit the hard stop");
-});
-
 test("a swallowed 1.3 skill mismatch discards business output and explains recovery", async () => {
   const result = await runScript(`
     console.log("before stale call");
@@ -189,98 +126,6 @@ test("a swallowed 1.3 skill mismatch discards business output and explains recov
   assert.match(result.stdout, /taskSpace\(nameOrId\)/);
   assert.doesNotMatch(result.stdout, /before stale|caught:|after stale/);
   assert.equal(result.stdout.match(/\[ego-browser:skill-stale\]/g).length, 1);
-});
-
-test("a permission hard stop discards business output and keeps its specific guidance", async () => {
-  const ego = hardStopEgo("EGO_TASK_SPACE_USER_IN_CONTROL", "camera");
-  const result = await runScript(
-    `
-      console.log("before permission");
-      try { await listTaskSpaces(); } catch {}
-      console.log("after permission");
-    `,
-    ego,
-  );
-
-  assert.equal(result.exitCode, 0);
-  assert.match(result.stdout, /camera access/);
-  assert.match(result.stdout, /takeOverTaskSpace\(spaceId\)/);
-  assert.doesNotMatch(result.stdout, /before permission|after permission/);
-  assert.equal(result.stdout.match(/camera access/g).length, 1);
-});
-
-test("an inactive / unassigned task space is also a hard stop", async () => {
-  const ego = hardStopEgo("EGO_TASK_SPACE_INACTIVE");
-  const result = await runScript(
-    `
-      try {
-        await listTaskSpaces();
-      } catch (e) {
-        cliLog("swallowed: " + e.message);
-      }
-      cliLog("more business output");
-    `,
-    ego,
-  );
-
-  assert.equal(result.exitCode, 0);
-  assert.match(result.stdout, /no longer assigned to the agent/);
-  assert.match(result.stdout, /claimTaskSpace\(spaceId\)/);
-  assert.doesNotMatch(result.stdout, /swallowed|business/);
-});
-
-test("a swallowed snapshot hard stop (rejected, not resolved) also collapses to one message", async () => {
-  // snapshot rejects directly instead of resolving with { error }, so it bypasses
-  // invokeEgo; the collapse only works if snapshot() rebuilds it via buildEgoError.
-  const ego = snapshotHardStopEgo("EGO_TASK_SPACE_USER_IN_CONTROL");
-  const result = await runScript(
-    `
-      for (const site of ["a", "b", "c"]) {
-        cliLog("visiting " + site);
-        try {
-          await snapshotText();
-          cliLog("ok " + site);
-        } catch (e) {
-          cliLog("failed " + site + ": " + e.message);
-        }
-      }
-      cliLog("summary: done");
-    `,
-    ego,
-  );
-
-  assert.equal(result.exitCode, 0);
-  // The owned guidance survives once; the native wording and business logs are dropped.
-  assert.match(result.stdout, /Control of this task space is with the user/);
-  assert.match(result.stdout, /takeOverTaskSpace\(spaceId\)/);
-  assert.doesNotMatch(result.stdout, /native wording/);
-  assert.doesNotMatch(result.stdout, /visiting|failed|ok |summary/);
-  assert.equal(result.stdout.match(/takeOverTaskSpace\(spaceId\)/g).length, 1);
-  assert.ok(
-    ego.calls >= 3,
-    "every iteration should have hit the snapshot hard stop",
-  );
-});
-
-test("an uncaught hard stop discards output without double-printing the message", async () => {
-  const ego = hardStopEgo("EGO_TASK_SPACE_USER_IN_CONTROL");
-  const result = await runScript(
-    `
-      cliLog("before");
-      await listTaskSpaces();
-      cliLog("after");
-    `,
-    ego,
-  );
-
-  // The thrown Error already surfaces the message (the host prints it), so the sink
-  // discards the buffer and stays silent rather than printing the guidance a second time.
-  assert.ok(result.error, "expected runMain to reject");
-  assert.match(
-    result.error.message,
-    /Control of this task space is with the user/,
-  );
-  assert.equal(result.stdout, "");
 });
 
 test("an ordinary uncaught error still flushes the output logged before it", async () => {

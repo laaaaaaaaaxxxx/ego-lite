@@ -173,7 +173,7 @@ test("browser waitForNetworkIdle preserves events and observes requests already 
   }
 });
 
-test("browser waitForNetworkIdle does not hide a user-control hard stop", async () => {
+test("browser waitForNetworkIdle does not hide a user-control error", async () => {
   const previous = globalThis.ego;
   let failTargetRefresh = false;
   const runtime = {
@@ -187,12 +187,6 @@ test("browser waitForNetworkIdle does not hide a user-control hard stop", async 
             url: "https://example.com/",
           },
         ],
-      };
-    },
-    async setAgentTaskState() {
-      return {
-        error: "camera",
-        error_code: "EGO_TASK_SPACE_USER_IN_CONTROL",
       };
     },
     sendCDPMessage(payload) {
@@ -224,7 +218,7 @@ test("browser waitForNetworkIdle does not hide a user-control hard stop", async 
       () => waitForNetworkIdle({ timeout: 1, idleMs: 10 }),
       (error) => {
         assert.equal(error.error_code, "EGO_TASK_SPACE_USER_IN_CONTROL");
-        assert.match(error.message, /camera access/);
+        assert.match(error.message, /Browser commands are paused/);
         return true;
       },
     );
