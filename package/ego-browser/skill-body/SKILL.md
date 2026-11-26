@@ -143,6 +143,10 @@ Supported TaskSpace API:
   `await takeOverTaskSpace(spaceId)`
 - Advanced: `cdp(method, params, options)`
 
+Ego Lite also pauses an Agent-owned space by itself, for example when a page
+opens a permission prompt; `ownership` then reads `agentDelegatedToUser`.
+`await takeOverTaskSpace(spaceId)` resumes it without answering the prompt.
+
 Pages receive permanent labels such as `p1`, `p2`, and `p3`. Prefer these labels
 to custom `{ as }` values. Reuse or close Pages as the task proceeds; the runtime
 reports the configured Page budget when it is reached.
