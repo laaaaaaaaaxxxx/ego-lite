@@ -86,7 +86,6 @@ export function taskSpaceCase() {
     await v2Task.page("p1").goto(baseUrl + "/secondary?v2-lifecycle=handoff");
     await v2Task.handOff();
     const resumedTask = await takeOverTaskSpace(v2Task.spaceId);
-    await resumedTask.waitForControl({ interval: 100, timeout: 5_000 });
     const boundaryPage = resumedTask.userPage();
     assert(Boolean(boundaryPage), "takeover captures the tab active at the user boundary");
     const handedOffSpaceId = resumedTask.spaceId;

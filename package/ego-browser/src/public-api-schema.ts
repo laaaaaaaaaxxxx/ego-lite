@@ -143,23 +143,6 @@ export const PUBLIC_API_SCHEMA: readonly PublicApiEntry[] = [
     summary: "Stop managing an unknown-origin Page without closing it.",
   },
   {
-    name: "TaskSpace.waitForControl",
-    signature: "await task.waitForControl({ interval?, timeout? })",
-    summary: "Wait for Agent control without taking it from the user.",
-    options: {
-      interval: option(
-        "positiveMilliseconds",
-        "Polling interval in milliseconds.",
-      ),
-      timeout,
-    },
-  },
-  {
-    name: "TaskSpace.handOff",
-    signature: "await task.handOff()",
-    summary: "Give control of this space to the user.",
-  },
-  {
     name: "TaskSpace.finish",
     signature: "await task.finish({ keep })",
     summary:

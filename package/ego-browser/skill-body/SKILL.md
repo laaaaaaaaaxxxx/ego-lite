@@ -139,8 +139,7 @@ Supported TaskSpace API:
 - State: `spaceId`, `name`, `ownership`, `page(label)`, `userPage()`
 - Pages: `await task.pages()`, `await task.tabs()`, `newPage()`,
   `adopt(page, { as? })`, `release(label)`
-- Control: `waitForControl(options)`, `handOff()`, `finish({ keep })`,
-  `await takeOverTaskSpace(spaceId)`
+- Control: `finish({ keep })`, `await takeOverTaskSpace(spaceId)`
 - Advanced: `cdp(method, params, options)`
 
 Ego Lite also pauses an Agent-owned space by itself, for example when a page

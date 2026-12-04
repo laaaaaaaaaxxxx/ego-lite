@@ -87,7 +87,7 @@ import {
   type PageWaitForURLOptions,
 } from "./driver/page-waits.js";
 import { ElementResolutionError } from "./element-resolver.js";
-import { invokeEgo, probeAgentControl } from "./ego-errors.js";
+import { invokeEgo } from "./ego-errors.js";
 import {
   withPage as defaultWithPage,
   withSpace as defaultWithSpace,
@@ -351,11 +351,6 @@ type PagePressOptions = PageKeyboardPressOptions & {
   timeout?: number;
 };
 
-type WaitForControlOptions = {
-  interval?: number;
-  timeout?: number;
-};
-
 type FinishOptions = {
   keep: "all" | string[];
 };
@@ -494,7 +489,6 @@ type PageModelServices = {
   gate: OperationGate;
   createTab(url: string): Promise<string>;
   listTabs(): Promise<RuntimeTab[]>;
-  probeAgentControl(): Promise<boolean>;
   handOffTaskSpace(): Promise<void>;
   completeTaskSpace(): Promise<void>;
   closeTaskSpace(): Promise<void>;
@@ -658,7 +652,6 @@ const SNAPSHOT_DOCUMENT_CHANGE_RETRIES = 2;
 // to the short settle the tab-list diff used to provide.
 const FILE_CHOOSER_OPEN_WAIT_MS = 1_000;
 const FILE_CHOOSER_SETTLE_MS = 50;
-const CONTROL_POLL_INTERVAL_MS = 20_000;
 // page.evaluate waits one runtime response timeout for the transport and
 // asks Chromium to stop the script one second earlier, so a long synchronous
 // callback is reported as stopped rather than as an unanswered command.
@@ -676,7 +669,6 @@ const PAGE_EVALUATE_HEALTH_TIMEOUT_MS = 250;
 const PAGE_EVALUATE_HEALTH_EXECUTION_TIMEOUT_MS = 200;
 const PAGE_EVALUATE_TERMINATE_TIMEOUT_MS = 1_000;
 const WAIT_FOR_FUNCTION_TRANSPORT_GRACE_MS = 250;
-const CONTROL_WAIT_TIMEOUT_MS = 600_000;
 
 type RawActionRunner = (
   operation: (services: PageModelServices, sessionId: string) => Promise<void>,
@@ -916,13 +908,6 @@ const baseDefaultServices: Omit<PageModelServices, "ledger" | "pageBudget"> = {
       browserEgo().listTabs(),
     );
     return result?.tabs || result?.targetInfos || [];
-  },
-  async probeAgentControl() {
-    // Do not route this through invokeEgo: observing user control is the
-    // expected waiting state, not a hard-stop signal.
-    return probeAgentControl(() =>
-      browserEgo().snapshot({ maxResultLength: 1 }),
-    );
   },
   async handOffTaskSpace() {
     const ego = browserEgo();
@@ -1210,27 +1195,6 @@ class TaskSpace {
       const { ledger, tabs } = await this.#reconcilePages();
       return tabInventory(this, this.#services, ledger, tabs);
     });
-  }
-
-  /** Wait until this space is controllable without taking control from the user. */
-  async waitForControl(options: WaitForControlOptions = {}): Promise<void> {
-    validatePublicApiOptions("TaskSpace.waitForControl", options);
-    const intervalMs = options.interval ?? CONTROL_POLL_INTERVAL_MS;
-    const timeoutMs = options.timeout ?? CONTROL_WAIT_TIMEOUT_MS;
-    const deadline = this.#services.now() + timeoutMs;
-
-    while (true) {
-      const available = await this.#services.gate.withSpace(this.id, () =>
-        this.#services.probeAgentControl(),
-      );
-      if (available) return;
-
-      const remainingMs = deadline - this.#services.now();
-      if (remainingMs <= 0) {
-        throw new Error(`task.waitForControl timed out after ${timeoutMs}ms`);
-      }
-      await this.#services.sleep(Math.min(intervalMs, remainingMs));
-    }
   }
 
   /** Give control of this task space to the user while keeping Page state. */
