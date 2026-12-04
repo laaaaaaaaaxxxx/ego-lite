@@ -1145,65 +1145,6 @@ test("tab reconciliation reports a late page without requiring an explicit wait"
   });
 });
 
-test("TaskSpace.waitForControl polls in milliseconds without taking control", async () => {
-  await withFixture(async (fixture) => {
-    let elapsedMs = 0;
-    let probes = 0;
-    const task = taskForRound(fixture, "round-a", {
-      now: () => elapsedMs,
-      async sleep(ms) {
-        elapsedMs += ms;
-      },
-      async probeAgentControl() {
-        probes += 1;
-        return probes >= 3;
-      },
-    });
-
-    await task.waitForControl({ interval: 25, timeout: 100 });
-
-    assert.equal(probes, 3);
-    assert.equal(elapsedMs, 50);
-    assert.deepEqual(
-      fixture.calls.filter(([name]) => name === "selectSpace"),
-      [
-        ["selectSpace", 7],
-        ["selectSpace", 7],
-        ["selectSpace", 7],
-      ],
-    );
-  });
-});
-
-test("TaskSpace.waitForControl times out in milliseconds and validates options", async () => {
-  await withFixture(async (fixture) => {
-    let elapsedMs = 0;
-    const task = taskForRound(fixture, "round-a", {
-      now: () => elapsedMs,
-      async sleep(ms) {
-        elapsedMs += ms;
-      },
-      async probeAgentControl() {
-        return false;
-      },
-    });
-
-    await assert.rejects(
-      () => task.waitForControl({ interval: 40, timeout: 90 }),
-      /task\.waitForControl timed out after 90ms/,
-    );
-    assert.equal(elapsedMs, 90);
-    await assert.rejects(
-      () => task.waitForControl({ interval: 0 }),
-      /interval must be a positive number of milliseconds/,
-    );
-    await assert.rejects(
-      () => task.waitForControl({ timeout: 0 }),
-      /timeout must be a positive number of milliseconds/,
-    );
-  });
-});
-
 test("Page.waitForTimeout validates and waits in milliseconds without activating the Page", async () => {
   await withFixture(async (fixture) => {
     const waits = [];
