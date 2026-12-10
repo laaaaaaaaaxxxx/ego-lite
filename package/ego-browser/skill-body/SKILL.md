@@ -501,7 +501,7 @@ const task = !entry
   : entry.ownership === "user"
     ? await claimTaskSpace(SPACE_ID) // you finished it with kept Pages
     : entry.ownership === "agentDelegatedToUser"
-      ? await takeOverTaskSpace(SPACE_ID) // control is with the user
+      ? await takeOverTaskSpace(SPACE_ID) // paused
       : await taskSpace(SPACE_ID); // still in your control
 // After a claim, no tab has a label yet: adopt the tab you kept.
 const page =
@@ -524,7 +524,7 @@ before you report. A space finished too early must not take more work in this
 reply:
 
 ```js
-const task = await taskSpace(7); // the taskSpaceId printed earlier in this reply
+const task = await takeOverTaskSpace(7); // the taskSpaceId printed earlier in this reply
 // Default: close the space, including tabs you kept in an earlier reply.
 await task.finish({ keep: [] });
 
