@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -8,6 +9,7 @@ import { help as helpRuntime, formatHelp } from "./help-runtime.js";
 import { validatePublicApiOptions } from "./public-api-schema.js";
 import { createStaleEgoBrowserGuard } from "./skill-migration.js";
 import { bufferOutput } from "./output-sink.js";
+import { readFocusedSelection } from "./focused-selection.js";
 import { cdp, decodeUnserializableJsValue, js } from "./cdp-eval.js";
 import * as pointer from "./driver/pointer.js";
 import * as keyboard from "./driver/keyboard.js";
@@ -83,6 +85,21 @@ export async function listTaskSpaces() {
   return normalizeTaskSpaces(
     await invokeEgo("listTaskSpaces", () => ego.listTaskSpaces()),
   );
+}
+
+/**
+ * Read the text selected in the tab the user is focused on, without claiming
+ * its space. Resolves null when no page has keyboard focus.
+ * @returns {Promise<{text:string,title:string,url:string,isEditable:boolean}|null>}
+ */
+export async function focusedSelection() {
+  // Raw CDP is refused unless an Agent-owned space is selected, and names must be unique.
+  const space = await newTaskSpace(`focused-selection-${randomUUID()}`);
+  try {
+    return await readFocusedSelection();
+  } finally {
+    await completeTaskSpace(space.id, { keep: false });
+  }
 }
 
 /**
@@ -654,6 +671,7 @@ export function helperContext(
     browserFetch,
     profiles,
     listTaskSpaces,
+    focusedSelection,
     switchTaskSpace,
     newTaskSpace,
     taskSpace,

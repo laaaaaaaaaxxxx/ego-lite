@@ -68,6 +68,12 @@ export const PUBLIC_API_SCHEMA: readonly PublicApiEntry[] = [
       "List Agent-owned and user-owned spaces available to reuse or claim.",
   },
   {
+    name: "focusedSelection",
+    signature: "await focusedSelection()",
+    summary:
+      "Read { text, title, url, isEditable } from the tab the user is focused on without claiming its space; null when no page has keyboard focus.",
+  },
+  {
     name: "taskSpace",
     signature: "await taskSpace(nameOrId, { profileId? })",
     summary:

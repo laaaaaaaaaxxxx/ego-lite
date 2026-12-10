@@ -508,7 +508,7 @@ export function subscribePageEvents(
   };
 }
 
-function rawCdp(
+export function rawCdp(
   method,
   params: any = {},
   sessionId = undefined,
