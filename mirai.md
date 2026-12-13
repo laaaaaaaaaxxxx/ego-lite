@@ -6,14 +6,14 @@ oss:自构建
 - Why:
   - agent: 包内原件原地删扛不住版本升级，上游只收 issue、不收外部 PR。
 - How:
-  - agent: `custom` 上的补丁改动后
+  - agent: `main` 上的补丁改动后
     -- `package/ego-browser` 下 `npm ci` → `npm run build` → 产物落 `dist/out/index.js`
   - agent: 接入
     -- `~/Library/Application Support/Citro Labs/debug/index.js` 软链到 `dist/out/index.js` → 不带 `--sdk-path` 的 `ego-browser nodejs` 也加载 fork 的 SDK
     -- 同目录的 `ego-browser` 软链到 `dist/out/ego-browser` → `ego-browser skill` 打印 fork 的技能正文
   - agent: ego 升级或重装后
-    -- `custom` 变基到更新日志写明的内置技能版本对应的上游 tag → 重新构建
-    -- `custom` 对 `skills/ego-browser/` 的改动经 `agentcarrier` 原地写进包内原件 → Agent 读的技能与 fork 一致
+    -- `main` 变基到更新日志写明的内置技能版本对应的上游 tag → 重新构建
+    -- `main` 对 `skills/ego-browser/` 的改动经 `agentcarrier` 原地写进包内原件 → Agent 读的技能与 fork 一致
 - must never:
   - agent: 把包内技能目录换成副本——ego 启动时重建软链指回包内原件，副本被冲掉
   - agent: 换版本时连 `/Applications/ego lite.app` 的外壳一起换，只换里面的 `Contents`——外壳归当前用户后更新器会自动升级，补丁被覆盖
@@ -23,10 +23,9 @@ oss:自构建
 
 oss:分支
 - What:
-  - agent: 镜像分支为 `main`，补丁分支为 `custom`（默认）。
+  - agent: `main` 是唯一的长期分支，承载全部自有补丁（默认）。
 - Rules:
-  - agent: `main` 只跟进 `upstream/main`；补丁只进 `custom`
-  - agent: `custom` 以 ego lite 更新日志写明的内置技能版本对应的上游 tag 为基线，当前为 [v2.2.2](https://github.com/citrolabs/ego-lite/releases/tag/v2.2.2)
+  - agent: `main` 以 ego lite 更新日志写明的内置技能版本对应的上游 tag 为基线，当前为 [v2.2.2](https://github.com/citrolabs/ego-lite/releases/tag/v2.2.2)
 
 ---
 
