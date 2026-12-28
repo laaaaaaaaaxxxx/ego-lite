@@ -117,7 +117,7 @@ and diagnose the CLI or installation only if it fails.
 ## Spaces, rounds, and pages
 
 - One user goal keeps one TaskSpace across your replies while that space
-  exists. Use multiple spaces only when the user explicitly requests them.
+  exists.
 - Start and end each reply's browser work as described in "Starting and
   ending a reply" below. Task space names are unique; prefer the numeric id
   once you have it.
@@ -130,9 +130,10 @@ and diagnose the CLI or installation only if it fails.
 - Reuse a Page with `goto()` instead of opening a new Page for every URL.
 - All time values are milliseconds.
 
-Do not inspect or select profiles unless the user explicitly requests a
-particular Ego Lite profile. A `profileId` applies only when creating a space;
-use `help("profiles")` for the exact workflow.
+Each browser profile keeps its own cookies and logins. `await profiles()` lists
+them as `{ id, name, isDefault }`; `await taskSpace(name, { profileId })`
+creates a space in that profile, and without `profileId` the space uses the
+default one. A space cannot change profile after it is created.
 
 Supported TaskSpace API:
 
