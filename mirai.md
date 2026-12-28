@@ -177,3 +177,14 @@ patch:鼠标离开即交还
   - agent: 本机 ego 里 Agent 连续点击，真鼠标插手 2 次再滑走，Agent 都自己接着点，脚本没调 `takeOverTaskSpace`。
   - agent: 「点目标即接管」首版重投后，外层视图一直记着鼠标按下，「离开」被压住；重投时清掉这个标记后正常。
   - agent: 0.6.4.33 本机：Agent 连续点击，真鼠标插手 2 次再滑走，都是一下点中、离开后 Agent 自己接着点。
+
+patch:唤起只认最近身份
+- What:
+  - agent: ego lite 0.6.4.33 的 `ego Framework` 里，唤起时只恢复最近使用身份的隐藏窗口，没有就为它新开空间。
+- Why:
+  - agent: 一次明确的身份选择，没有带来可预期的结果。
+- Rules:
+  - agent: 偏移只对 0.6.4.33 成立；ego 升级或重装后从 ego 自己的 `applicationShouldHandleReopen:hasVisibleWindows:` 反查挑窗函数重打
+- tests:
+  - agent: 克隆对照：关光 an 再唤起，原版到 aa，补丁版到 an；an 空间还在时恢复原空间；最后用 aa 时恢复 aa。
+  - agent: 本机 ego 打补丁并重签后，钥匙串授权点「始终允许」，启动正常。
